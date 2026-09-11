@@ -1,0 +1,40 @@
+# ─────────────────────────────────────────────
+#  NotesMind — docker-compose.yml
+# ─────────────────────────────────────────────
+
+services:
+
+  notesmind:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: notesmind_app
+    image: notesmind:latest
+
+    # Load API keys from .env file (never baked into the image)
+    env_file: .env
+
+    ports:
+      - "8501:8501"
+
+    volumes:
+      # Persist ChromaDB vector store across container restarts
+      - chroma_data:/app/.chroma
+      # Persist yt-dlp / temporary downloads
+      - downloads_data:/app/downloads
+
+    restart: unless-stopped
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+# Named volumes — managed by Docker, survive container recreation
+volumes:
+  chroma_data:
+    driver: local
+  downloads_data:
+    driver: local
