@@ -1,0 +1,142 @@
+{
+  "total_eval_questions": 15,
+  "mean_faithfulness_score": 0.967,
+  "mean_context_precision_score": 1.0,
+  "detailed_results": [
+    {
+      "question": "What is Reciprocal Rank Fusion (RRF)?",
+      "expected_summary": "RRF is an algorithm for combining multiple ranked search result lists by summing 1 divided by (k + rank) for each document across lists.",
+      "generated_answer": "The user asks: \"What is Reciprocal Rank Fusion (RRF)?\" I must answer using only the provided context passages.\n\nLooking at the passages:\n- Passage [1] (and [2], which is identical) states: \"Hybrid search combines dense semantic vector retrieval with sparse BM25 keyword search. Reciprocal Rank Fusion (RRF) merges ranked search results by calculating score = sum(1 / (k + rank)) for each chunk. In NotesMind, the default RRF smoothing constant k is set to 60\"\n- Passage [3] states: \"the default RRF smoothing constant k is set to 60 the default RRF smoothing constant k is set to 60 the default RRF smoothing constant k is set to 60 Cross-encoder reranking uses cross-encoder/ms-marco-MiniLM-L-6-v2 to re-score candidates with joint attention. Local vector embeddings use BAAI/bge-small-en-v1.5 and ChromaDB persisted locally in .chroma.\"\n\nThe question asks what RRF is. The definition is in [1] and [2]: \"Reciprocal Rank Fusion (RRF) merges ranked search results by calculating score = sum(1 / (k + rank)) for each chunk.\" Also mentions the default k is 60.\n\nI should provide a concise answer with citations. Since [1] and [2] are identical, I can cite [1] or both. I'll cite [1] and maybe [3] for the k value if needed, but [1] already includes it. Let's cite [1] for the definition and [3] for additional context if relevant, but the core definition is in [1].\n\nActually, [1] contains the full definition including k=60. So citing [1] is sufficient. But to be thorough, I can cite both [1] and [2] since they both contain the same info, or just [1]. The instruction says \"cite the corresponding context passage number\". I'll use [1] as the primary source.\n\nWait, the user might expect a brief explanation. Let me formulate:\n\nReciprocal Rank Fusion (RRF) is a method that merges ranked search results by calculating a score for each chunk using the formula: score = sum(1 / (k + rank)), where k is a smoothing constant. In NotesMind, the default RRF smoothing constant k is set to 60. [1]\n\nI should check if there's any other nuance. Passage [3] mentions cross-encoder reranking and local vector embeddings, but those are separate topics. The question is specifically about RRF.\n\nSo the answer is straightforward.\n\nFinal check: Did I use ONLY the provided context? Yes. Did I cite? Yes. Is the format correct? Yes.\n\nOne more thought: Should I cite [2] as well? It's identical content. The instruction says \"cite the corresponding context passage number\". I can cite [1] and [2] since both contain the definition. But usually citing one is enough. I'll cite [1] to be safe and avoid redundancy, or maybe cite both since they are separate passages. Let's cite [1] and [2] to show I used both, but the content is the same. Actually, the prompt says \"Whenever you state a fact or point in your answer, cite the corresponding context passage number\". If I state the definition, it corresponds to [1] and [2]. I'll cite [1] for simplicity.\n\nWait, looking at the passages again:\n[1] and [2] have the exact same content. [3] has overlapping content about k=60 and additional info.\n\nI will write:\nRec",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 3,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "Why is hybrid search useful compared to dense-only vector search?",
+      "expected_summary": "Hybrid search combines dense semantic embeddings with BM25 sparse keyword matching, overcoming dense search limitations on exact technical terms and acronyms.",
+      "generated_answer": "The user asks: \"Why is hybrid search useful compared to dense-only vector search?\" I must answer using ONLY the provided context passages.\n\nLet's examine the passages.\nPassage [1] and [2] are identical: \"Hybrid search combines dense semantic vector retrieval with sparse BM25 keyword search. Reciprocal Rank Fusion (RRF) merges ranked search results by calculating score = sum(1 / (k + rank)) for each chunk. In NotesMind, the default RRF smoothing constant k is set to 60\"\nPassage [3] is just the title \"# Retrieval Strategy Notes\" and the question itself.\n\nThe question asks why hybrid search is useful compared to dense-only vector search.\nThe passage states that hybrid search \"combines dense semantic vector retrieval with sparse BM25 keyword search.\" It doesn't explicitly state *why* this is useful compared to dense-only, but it implies that combining them is the defining feature. However, the passage doesn't explicitly give a reason like \"dense-only misses keyword matches\" or \"BM25 handles exact terms better.\"\n\nWait, the prompt says \"If the answer cannot be determined from the context passages, explicitly respond: 'I don't know based on the provided material.'\"\n\nLet me re-read carefully. The passage says: \"Hybrid search combines dense semantic vector retrieval with sparse BM25 keyword search.\" It doesn't explicitly explain *why* it's useful compared to dense-only. It just describes what it is.\n\nIs there any implicit reason? The combination itself is the utility, but the passage doesn't elaborate on the comparative advantage over dense-only.\n\nI should probably say I don't know based on the provided material, because the passage only defines hybrid search but does not explain its comparative advantage over dense-only vector search.\n\nWait, let me check if there's any other nuance. The passage mentions RRF merges ranked results. Still no explicit \"why it's better than dense-only\".\n\nTherefore, the correct response is: \"I don't know based on the provided material.\"\n\nBut I need to be careful. The user might expect me to infer from \"combines dense semantic vector retrieval with sparse BM25 keyword search\" that it's useful because it combines both. But the question specifically asks \"Why is hybrid search useful compared to dense-only vector search?\" The passage doesn't explicitly state the reason.\n\nI will respond that the provided material does not explicitly explain why hybrid search is useful compared to dense-only vector search; it only states that hybrid search combines both methods.\n\nActually, looking at the instruction: \"If the answer cannot be determined from the context passages, explicitly respond: 'I don't know based on the provided material.'\"\n\nSo I should just say that.\n\nBut I can also phrase it as: The provided material states that hybrid search combines dense semantic vector retrieval with sparse BM25 keyword search, but it does not explicitly explain why this is useful compared to dense-only vector search. Therefore, I don't know based on the provided material.\n\nWait, the instruction says \"explicitly respond: 'I don't know based on the provided material.'\" So I should probably just say that exact phrase, or at least include it. Let me just say \"I don't know based on the provided material.\" to be safe and strictly follow the guideline.\n\nHowever, I can also add a brief citation that the passage only describes the combination, not the comparative advantage. But the guideline says \"explicitly respond: 'I don't know based on the provided material.'\" I think I should output exactly that or very close to it.\n\nLet me just output: \"I don't know based on the provided material.\"\n\nWait, I should check if there is any other passage I missed. The context passages are [1], [",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 3,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "How does cross-encoder reranking improve retrieval precision?",
+      "expected_summary": "Cross-encoders process query and document passages jointly in full attention layers, scoring candidate passages much more accurately than dual-encoders.",
+      "generated_answer": "Cross-encoder reranking improves retrieval precision by re-scoring candidates with joint attention, using the model `cross-encoder/ms-marco-MiniLM-L-6-v2` [1].",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 1,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "What is PyMuPDF used for in the ingestion pipeline?",
+      "expected_summary": "PyMuPDF is used to parse PDF files page-by-page and extract text along with page number metadata.",
+      "generated_answer": "PyMuPDF is used to extract PDF text page-by-page in the ingestion pipeline [1][2].",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 2,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "How are YouTube transcript segments grouped during chunking?",
+      "expected_summary": "YouTube transcripts are grouped into time-window blocks of approximately 60 seconds while preserving starting timestamp metadata.",
+      "generated_answer": "YouTube transcript segments are grouped into ~60-second timestamp windows during chunking [1][2].",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 2,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "What happens if a YouTube video has disabled captions?",
+      "expected_summary": "The ingestion system falls back to downloading video audio via yt-dlp and transcribing it locally using OpenAI Whisper.",
+      "generated_answer": "If a YouTube video has disabled captions, yt-dlp downloads the audio and OpenAI Whisper transcribes it locally [1][2].",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 2,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "What embedding model is used for local vector generation in NotesMind?",
+      "expected_summary": "BAAI/bge-small-en-v1.5 from sentence-transformers running locally.",
+      "generated_answer": "BAAI/bge-small-en-v1.5 [1]",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 1,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "What vector database is used for local persistence?",
+      "expected_summary": "ChromaDB persisted to disk in the .chroma directory.",
+      "generated_answer": "ChromaDB is used for local persistence [1][2].",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 2,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "How does NotesMind handle questions when relevant material is absent?",
+      "expected_summary": "The system strictly responds with 'I don't know based on the provided material' and avoids inventing facts.",
+      "generated_answer": "When relevant material is missing, NotesMind explicitly responds: \"I don't know based on the provided material.\" [1][2]",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 2,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "What tool is used for extracting web article text?",
+      "expected_summary": "trafilatura is used to extract clean main content and titles from web article URLs.",
+      "generated_answer": "The tool used for extracting web article text is **trafilatura** [1][2][3].",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 3,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "What model is used for cross-encoder reranking?",
+      "expected_summary": "cross-encoder/ms-marco-MiniLM-L-6-v2 model.",
+      "generated_answer": "The model used for cross-encoder reranking is **cross-encoder/ms-marco-MiniLM-L-6-v2** [1][2].",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 2,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "How are citations formatted in NotesMind LLM responses?",
+      "expected_summary": "Citations are formatted using bracketed numbers like [1] or [2] corresponding to context passages.",
+      "generated_answer": "Citations in NotesMind LLM responses are formatted as bracketed numbers, such as [1] or [2], to reference context passages [1][2].",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 2,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "What library handles DOCX parsing in NotesMind?",
+      "expected_summary": "python-docx library extracts paragraphs and section headings from Word documents.",
+      "generated_answer": "python-docx",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 0,
+      "context_precision": 1.0,
+      "faithfulness": 0.5
+    },
+    {
+      "question": "What constant is used in the RRF formula in NotesMind?",
+      "expected_summary": "The default smoothing constant k is set to 60.",
+      "generated_answer": "The constant used in the RRF formula in NotesMind is **k = 60**. The RRF score is calculated as sum(1 / (k + rank)) for each chunk, where k is the smoothing constant [1][2][3].",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 3,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    },
+    {
+      "question": "What metric scores are computed during RAG evaluation?",
+      "expected_summary": "RAGAS metrics such as Faithfulness, Answer Relevancy, Context Precision, and Context Recall.",
+      "generated_answer": "During RAG evaluation, the following metric scores are computed: Faithfulness, Answer Relevancy, Context Precision, and Context Recall [1][2].",
+      "retrieved_chunk_count": 3,
+      "cited_chunk_count": 2,
+      "context_precision": 1.0,
+      "faithfulness": 1.0
+    }
+  ]
+}

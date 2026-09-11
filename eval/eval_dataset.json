@@ -1,0 +1,77 @@
+[
+  {
+    "question": "What is Reciprocal Rank Fusion (RRF)?",
+    "expected_answer_summary": "RRF is an algorithm for combining multiple ranked search result lists by summing 1 divided by (k + rank) for each document across lists.",
+    "source": "retrieval_notes.md"
+  },
+  {
+    "question": "Why is hybrid search useful compared to dense-only vector search?",
+    "expected_answer_summary": "Hybrid search combines dense semantic embeddings with BM25 sparse keyword matching, overcoming dense search limitations on exact technical terms and acronyms.",
+    "source": "retrieval_notes.md"
+  },
+  {
+    "question": "How does cross-encoder reranking improve retrieval precision?",
+    "expected_answer_summary": "Cross-encoders process query and document passages jointly in full attention layers, scoring candidate passages much more accurately than dual-encoders.",
+    "source": "retrieval_notes.md"
+  },
+  {
+    "question": "What is PyMuPDF used for in the ingestion pipeline?",
+    "expected_answer_summary": "PyMuPDF is used to parse PDF files page-by-page and extract text along with page number metadata.",
+    "source": "ingestion_notes.md"
+  },
+  {
+    "question": "How are YouTube transcript segments grouped during chunking?",
+    "expected_answer_summary": "YouTube transcripts are grouped into time-window blocks of approximately 60 seconds while preserving starting timestamp metadata.",
+    "source": "ingestion_notes.md"
+  },
+  {
+    "question": "What happens if a YouTube video has disabled captions?",
+    "expected_answer_summary": "The ingestion system falls back to downloading video audio via yt-dlp and transcribing it locally using OpenAI Whisper.",
+    "source": "ingestion_notes.md"
+  },
+  {
+    "question": "What embedding model is used for local vector generation in NotesMind?",
+    "expected_answer_summary": "BAAI/bge-small-en-v1.5 from sentence-transformers running locally.",
+    "source": "retrieval_notes.md"
+  },
+  {
+    "question": "What vector database is used for local persistence?",
+    "expected_answer_summary": "ChromaDB persisted to disk in the .chroma directory.",
+    "source": "retrieval_notes.md"
+  },
+  {
+    "question": "How does NotesMind handle questions when relevant material is absent?",
+    "expected_answer_summary": "The system strictly responds with 'I don't know based on the provided material' and avoids inventing facts.",
+    "source": "generation_notes.md"
+  },
+  {
+    "question": "What tool is used for extracting web article text?",
+    "expected_answer_summary": "trafilatura is used to extract clean main content and titles from web article URLs.",
+    "source": "ingestion_notes.md"
+  },
+  {
+    "question": "What model is used for cross-encoder reranking?",
+    "expected_answer_summary": "cross-encoder/ms-marco-MiniLM-L-6-v2 model.",
+    "source": "retrieval_notes.md"
+  },
+  {
+    "question": "How are citations formatted in NotesMind LLM responses?",
+    "expected_answer_summary": "Citations are formatted using bracketed numbers like [1] or [2] corresponding to context passages.",
+    "source": "generation_notes.md"
+  },
+  {
+    "question": "What library handles DOCX parsing in NotesMind?",
+    "expected_answer_summary": "python-docx library extracts paragraphs and section headings from Word documents.",
+    "source": "ingestion_notes.md"
+  },
+  {
+    "question": "What constant is used in the RRF formula in NotesMind?",
+    "expected_answer_summary": "The default smoothing constant k is set to 60.",
+    "source": "retrieval_notes.md"
+  },
+  {
+    "question": "What metric scores are computed during RAG evaluation?",
+    "expected_answer_summary": "RAGAS metrics such as Faithfulness, Answer Relevancy, Context Precision, and Context Recall.",
+    "source": "eval_notes.md"
+  }
+]
