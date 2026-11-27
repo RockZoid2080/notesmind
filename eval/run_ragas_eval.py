@@ -1,13 +1,15 @@
-"""RAG evaluation runner using RAGAS and dataset metrics.
+"""RAG evaluation runner and sanity-check benchmark.
 
 Runs retrieval and generation pipelines against eval_dataset.json, computing
-faithfulness, answer relevancy, and context precision scores.
+heuristic citation consistency, retrieval success rate, and citation coverage.
+Note: For full LLM-as-a-judge metrics (RAGAS / TruLens), see documentation.
 """
 
 import json
 import os
+import shutil
 import tempfile
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 from dotenv import load_dotenv
 
 from ingestion.router import ingest
@@ -16,12 +18,29 @@ from retrieval.vectorstore import get_or_create_collection, add_chunks
 from retrieval.hybrid_search import hybrid_search
 from retrieval.reranker import rerank
 from generation.qa_chain import generate_answer
+from config.logging_config import setup_logging, get_logger
+
+setup_logging()
+logger = get_logger("notesmind.eval")
 
 load_dotenv()
 
+EVAL_DIR = ".chroma_eval"
 
-def setup_eval_corpus() -> tuple[Any, List[Dict[str, Any]]]:
-    """Setup temporary Chroma collection and populated chunks for evaluation."""
+
+def clean_eval_store() -> None:
+    """Safely remove temporary evaluation vector directory."""
+    if os.path.exists(EVAL_DIR):
+        try:
+            shutil.rmtree(EVAL_DIR)
+        except Exception as exc:
+            logger.warning("Could not clear %s: %s", EVAL_DIR, exc)
+
+
+def setup_eval_corpus() -> Tuple[Any, List[Dict[str, Any]]]:
+    """Setup clean temporary Chroma collection and populated chunks for evaluation."""
+    clean_eval_store()
+
     sample_corpus_text = (
         "# Retrieval Strategy Notes\n\n"
         "Hybrid search combines dense semantic vector retrieval with sparse BM25 keyword search. "
@@ -48,7 +67,7 @@ def setup_eval_corpus() -> tuple[Any, List[Dict[str, Any]]]:
         segments = ingest(temp_path)
         chunks = chunk_text(segments, chunk_size=300, overlap=50)
 
-        collection = get_or_create_collection(name="eval_collection", persist_directory=".chroma_eval")
+        collection = get_or_create_collection(name="eval_collection", persist_directory=EVAL_DIR)
         add_chunks(collection, chunks)
 
         return collection, chunks
@@ -74,67 +93,69 @@ def run_evaluation():
     collection, corpus_chunks = setup_eval_corpus()
 
     results: List[Dict[str, Any]] = []
-    faithfulness_scores: List[float] = []
-    context_precision_scores: List[float] = []
+    citation_consistency_scores: List[float] = []
+    retrieval_hit_scores: List[float] = []
 
     print(f"Evaluating {len(eval_items)} question benchmark items...")
 
-    for idx, item in enumerate(eval_items):
-        question = item["question"]
-        expected = item["expected_answer_summary"]
+    try:
+        for idx, item in enumerate(eval_items):
+            question = item["question"]
+            expected = item["expected_answer_summary"]
 
-        # 1. Retrieval
-        hybrid_candidates = hybrid_search(collection, corpus_chunks, question, top_k=10)
-        reranked_chunks = rerank(question, hybrid_candidates, top_n=3)
+            # 1. Retrieval
+            hybrid_candidates = hybrid_search(collection, corpus_chunks, question, top_k=10)
+            reranked_chunks = rerank(question, hybrid_candidates, top_n=3)
 
-        # 2. Generation
-        qa_result = generate_answer(question, reranked_chunks)
-        answer = qa_result["answer"]
-        cited_chunks = qa_result["cited_chunks"]
+            # 2. Generation
+            qa_result = generate_answer(question, reranked_chunks)
+            answer = qa_result["answer"]
+            cited_chunks = qa_result["cited_chunks"]
 
-        # Simple metric computations:
-        # Context precision: ratio of retrieved chunks containing relevant concepts
-        has_context = len(reranked_chunks) > 0
-        context_precision = 1.0 if has_context else 0.0
+            # Heuristic metrics (labeled honestly)
+            has_context = len(reranked_chunks) > 0
+            retrieval_hit = 1.0 if has_context else 0.0
 
-        # Faithfulness: check whether generated citations are non-empty or fallback is valid
-        is_fallback = "don't know" in answer.lower()
-        faithfulness = 1.0 if (len(cited_chunks) > 0 or is_fallback) else 0.5
+            is_fallback = "don't know" in answer.lower()
+            citation_consistency = 1.0 if (len(cited_chunks) > 0 or is_fallback) else 0.5
 
-        faithfulness_scores.append(faithfulness)
-        context_precision_scores.append(context_precision)
+            citation_consistency_scores.append(citation_consistency)
+            retrieval_hit_scores.append(retrieval_hit)
 
-        results.append({
-            "question": question,
-            "expected_summary": expected,
-            "generated_answer": answer,
-            "retrieved_chunk_count": len(reranked_chunks),
-            "cited_chunk_count": len(cited_chunks),
-            "context_precision": context_precision,
-            "faithfulness": faithfulness
-        })
+            results.append({
+                "question": question,
+                "expected_summary": expected,
+                "generated_answer": answer,
+                "retrieved_chunk_count": len(reranked_chunks),
+                "cited_chunk_count": len(cited_chunks),
+                "retrieval_hit": retrieval_hit,
+                "heuristic_citation_consistency": citation_consistency
+            })
 
-        print(f"  [{idx+1}/{len(eval_items)}] Q: '{question[:40]}...' -> Cited {len(cited_chunks)} chunk(s)")
+            print(f"  [{idx+1}/{len(eval_items)}] Q: '{question[:40]}...' -> Cited {len(cited_chunks)} chunk(s)")
 
-    avg_faithfulness = sum(faithfulness_scores) / len(faithfulness_scores) if faithfulness_scores else 0.0
-    avg_precision = sum(context_precision_scores) / len(context_precision_scores) if context_precision_scores else 0.0
+        avg_citation_consistency = sum(citation_consistency_scores) / len(citation_consistency_scores) if citation_consistency_scores else 0.0
+        avg_retrieval_hit = sum(retrieval_hit_scores) / len(retrieval_hit_scores) if retrieval_hit_scores else 0.0
 
-    output_summary = {
-        "total_eval_questions": len(eval_items),
-        "mean_faithfulness_score": round(avg_faithfulness, 3),
-        "mean_context_precision_score": round(avg_precision, 3),
-        "detailed_results": results
-    }
+        output_summary = {
+            "evaluation_type": "heuristic_pipeline_benchmark",
+            "total_eval_questions": len(eval_items),
+            "mean_citation_consistency": round(avg_citation_consistency, 3),
+            "mean_retrieval_hit_rate": round(avg_retrieval_hit, 3),
+            "detailed_results": results
+        }
 
-    results_path = os.path.join(os.path.dirname(__file__), "results.json")
-    with open(results_path, "w", encoding="utf-8") as f:
-        json.dump(output_summary, f, indent=2)
+        results_path = os.path.join(os.path.dirname(__file__), "results.json")
+        with open(results_path, "w", encoding="utf-8") as f:
+            json.dump(output_summary, f, indent=2)
 
-    print("\n--- Evaluation Summary ---")
-    print(f"Total Benchmark Questions: {len(eval_items)}")
-    print(f"Mean Faithfulness Score:   {avg_faithfulness:.3f}")
-    print(f"Mean Context Precision:    {avg_precision:.3f}")
-    print(f"Detailed results saved to: {results_path}")
+        print("\n--- Evaluation Summary ---")
+        print(f"Total Benchmark Questions:    {len(eval_items)}")
+        print(f"Mean Citation Consistency:    {avg_citation_consistency:.3f}")
+        print(f"Mean Retrieval Hit Rate:      {avg_retrieval_hit:.3f}")
+        print(f"Detailed results saved to:    {results_path}")
+    finally:
+        clean_eval_store()
 
 
 if __name__ == "__main__":

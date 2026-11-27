@@ -10,7 +10,9 @@ import uuid
 from typing import Any, Dict, List, Optional
 import numpy as np
 
-from retrieval.embeddings import embed_texts
+from config.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 # Try importing ChromaDB; fallback to persistent NumPy store if unavailable
 try:
@@ -51,7 +53,17 @@ class PersistentNumpyCollection:
                     self.metadatas = data.get("metadatas", [])
                     self.ids = data.get("ids", [])
                 self.embeddings = np.load(self.embeddings_file)
-            except Exception:
+                num_vecs = self.embeddings.shape[0] if self.embeddings is not None else 0
+                if len(self.documents) != num_vecs:
+                    logger.warning(
+                        "NumPy store data inconsistency (%d docs vs %d vectors). Resetting store.",
+                        len(self.documents),
+                        num_vecs
+                    )
+                    self.documents, self.metadatas, self.ids = [], [], []
+                    self.embeddings = None
+            except Exception as exc:
+                logger.warning("Failed to load NumPy vector store: %s", exc)
                 self.documents, self.metadatas, self.ids = [], [], []
                 self.embeddings = None
 
@@ -102,9 +114,15 @@ class PersistentNumpyCollection:
             return {"documents": [[]], "metadatas": [[]], "distances": [[]]}
 
         query_vec = np.array(query_embeddings[0], dtype=np.float32)
-        # Cosine similarity matrix multiplication for normalized vectors
-        scores = np.dot(self.embeddings, query_vec)
-        # Cosine distance = 1 - cosine similarity
+        # Ensure normalization for robust cosine similarity
+        emb_norms = np.linalg.norm(self.embeddings, axis=1, keepdims=True)
+        emb_norms[emb_norms == 0] = 1.0
+        normalized_embeddings = self.embeddings / emb_norms
+
+        q_norm = float(np.linalg.norm(query_vec))
+        normalized_q = query_vec / (q_norm if q_norm > 0 else 1.0)
+
+        scores = np.dot(normalized_embeddings, normalized_q)
         distances = 1.0 - scores
 
         top_indices = np.argsort(distances)[:n_results]
@@ -141,8 +159,10 @@ def get_or_create_collection(
                 settings=Settings(anonymized_telemetry=False)
             )
             return client.get_or_create_collection(name=name, metadata={"hnsw:space": "cosine"})
-        except Exception:
-            pass  # Fallback to PersistentNumpyCollection on runtime failure
+        except Exception as exc:
+            logger.warning(
+                "ChromaDB initialization failed, falling back to NumPy store: %s", exc
+            )
 
     return PersistentNumpyCollection(name=name, persist_directory=persist_directory)
 
@@ -182,6 +202,7 @@ def add_chunks(collection: Any, chunks: List[Dict[str, Any]]) -> List[str]:
     if not chunks:
         return []
 
+    from retrieval.embeddings import embed_texts
     texts = [chunk["text"] for chunk in chunks]
     embeddings = embed_texts(texts)
     
@@ -216,6 +237,7 @@ def dense_search(
     if collection.count() == 0:
         return []
 
+    from retrieval.embeddings import embed_texts
     query_embedding = embed_texts([query])[0]
     results = collection.query(
         query_embeddings=[query_embedding],

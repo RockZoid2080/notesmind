@@ -9,13 +9,18 @@ import re
 import tempfile
 from typing import Any, Dict, List
 from youtube_transcript_api import YouTubeTranscriptApi, TranscriptsDisabled, NoTranscriptFound
+from config.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 
 def extract_youtube_video_id(url: str) -> str:
     """Extract 11-character YouTube video ID from various URL formats.
 
+    Supports standard watch URLs, youtu.be short links, embed URLs, shorts, and live URLs.
+
     Args:
-        url (str): YouTube video link (e.g. watch URL, short URL, embed URL).
+        url (str): YouTube video link.
 
     Returns:
         str: Extracted 11-character video ID.
@@ -23,11 +28,18 @@ def extract_youtube_video_id(url: str) -> str:
     Raises:
         ValueError: If video ID cannot be parsed from the provided URL.
     """
-    pattern = r"(?:v=|\/([0-9A-Za-z_-]{11}).*|youtu\.be\/)([0-9A-Za-z_-]{11})"
-    match = re.search(pattern, url)
-    if match:
-        return match.group(2) or match.group(1)
-    
+    patterns = [
+        r'(?:v=)([0-9A-Za-z_-]{11})',           # watch?v=
+        r'(?:youtu\.be/)([0-9A-Za-z_-]{11})',     # short URL
+        r'(?:embed/)([0-9A-Za-z_-]{11})',         # embed
+        r'(?:shorts/)([0-9A-Za-z_-]{11})',        # shorts
+        r'(?:live/)([0-9A-Za-z_-]{11})',          # live
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, url)
+        if match:
+            return match.group(1)
+
     # Direct ID string check
     if len(url) == 11 and re.match(r"^[0-9A-Za-z_-]{11}$", url):
         return url

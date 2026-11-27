@@ -4,9 +4,43 @@ Merges sparse and dense search results using Reciprocal Rank Fusion (RRF).
 """
 
 import re
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 from rank_bm25 import BM25Okapi
-from retrieval.vectorstore import dense_search
+from config.logging_config import get_logger
+
+logger = get_logger(__name__)
+
+# Module-level cache for BM25 index to avoid rebuilding on every query
+_bm25_cache: Dict[str, Any] = {
+    "hash": None,
+    "index": None,
+    "num_chunks": 0,
+}
+
+
+def clear_bm25_cache() -> None:
+    """Clear the cached BM25 index."""
+    _bm25_cache["hash"] = None
+    _bm25_cache["index"] = None
+    _bm25_cache["num_chunks"] = 0
+
+
+def _get_or_build_bm25(chunks: List[Dict[str, Any]]) -> BM25Okapi:
+    """Return cached BM25 index, rebuilding only when chunk corpus changes."""
+    corpus_signature = (
+        len(chunks),
+        tuple(chunk.get("text", "")[:64] for chunk in chunks)
+    )
+    signature_hash = hash(corpus_signature)
+
+    if _bm25_cache["hash"] != signature_hash or _bm25_cache["index"] is None:
+        logger.info("Building BM25 index for %d chunks", len(chunks))
+        tokenized_corpus = [_tokenize(chunk.get("text", "")) for chunk in chunks]
+        _bm25_cache["index"] = BM25Okapi(tokenized_corpus)
+        _bm25_cache["hash"] = signature_hash
+        _bm25_cache["num_chunks"] = len(chunks)
+
+    return _bm25_cache["index"]
 
 
 def _tokenize(text: str) -> List[str]:
@@ -39,8 +73,7 @@ def bm25_search(
     if not chunks:
         return []
 
-    tokenized_corpus = [_tokenize(chunk.get("text", "")) for chunk in chunks]
-    bm25 = BM25Okapi(tokenized_corpus)
+    bm25 = _get_or_build_bm25(chunks)
 
     query_tokens = _tokenize(query)
     if not query_tokens:
@@ -129,6 +162,7 @@ def hybrid_search(
         List[Dict[str, Any]]: Top-k fused candidate chunks.
     """
     # 1. Execute dense vector search
+    from retrieval.vectorstore import dense_search
     dense_candidates = dense_search(collection, query, top_k=top_k)
 
     # 2. Execute BM25 keyword search

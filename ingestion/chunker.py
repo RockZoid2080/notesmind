@@ -202,6 +202,7 @@ def chunk_by_timestamp(
 
     chunks: List[Dict[str, Any]] = []
     current_window_text: List[str] = []
+    window_start_seg = segments[0]
     window_start_sec = segments[0].get("start_seconds", 0.0)
 
     for seg in segments:
@@ -209,7 +210,7 @@ def chunk_by_timestamp(
 
         if (start_sec - window_start_sec) >= window_seconds and current_window_text:
             # Complete current window
-            chunk_meta = segments[0].copy()
+            chunk_meta = window_start_seg.copy()
             timestamp_str = _format_seconds_to_timestamp(window_start_sec)
             
             chunk_meta["text"] = " ".join(current_window_text)
@@ -219,12 +220,13 @@ def chunk_by_timestamp(
 
             # Start new window
             current_window_text = [seg.get("text", "")]
+            window_start_seg = seg
             window_start_sec = start_sec
         else:
             current_window_text.append(seg.get("text", ""))
 
     if current_window_text:
-        chunk_meta = segments[0].copy()
+        chunk_meta = window_start_seg.copy()
         timestamp_str = _format_seconds_to_timestamp(window_start_sec)
         
         chunk_meta["text"] = " ".join(current_window_text)

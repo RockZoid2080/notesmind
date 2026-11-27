@@ -5,6 +5,7 @@ import tempfile
 import pytest
 from ingestion.router import detect_source_type, ingest
 from ingestion.loader import load_text_or_markdown
+from ingestion.youtube_loader import extract_youtube_video_id
 
 
 def test_detect_source_type():
@@ -12,7 +13,19 @@ def test_detect_source_type():
     assert detect_source_type("notes.docx") == "docx"
     assert detect_source_type("article.md") == "txt_md"
     assert detect_source_type("https://www.youtube.com/watch?v=12345678901") == "youtube"
+    assert detect_source_type("https://youtu.be/12345678901") == "youtube"
     assert detect_source_type("https://example.com/blog") == "url"
+
+
+def test_extract_youtube_video_id():
+    assert extract_youtube_video_id("https://www.youtube.com/watch?v=dQw4w9WgXcQ") == "dQw4w9WgXcQ"
+    assert extract_youtube_video_id("https://youtu.be/dQw4w9WgXcQ") == "dQw4w9WgXcQ"
+    assert extract_youtube_video_id("https://www.youtube.com/embed/dQw4w9WgXcQ") == "dQw4w9WgXcQ"
+    assert extract_youtube_video_id("https://www.youtube.com/shorts/dQw4w9WgXcQ") == "dQw4w9WgXcQ"
+    assert extract_youtube_video_id("https://www.youtube.com/live/dQw4w9WgXcQ") == "dQw4w9WgXcQ"
+    assert extract_youtube_video_id("dQw4w9WgXcQ") == "dQw4w9WgXcQ"
+    with pytest.raises(ValueError):
+        extract_youtube_video_id("https://example.com/not-a-youtube-video")
 
 
 def test_load_text_or_markdown():

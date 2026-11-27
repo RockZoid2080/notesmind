@@ -30,12 +30,16 @@ def test_chunk_by_headers():
 
 def test_chunk_by_timestamp():
     segments = [
-        {"text": "Part A", "start_seconds": 0.0, "source_id": "yt", "source_type": "youtube"},
-        {"text": "Part B", "start_seconds": 30.0, "source_id": "yt", "source_type": "youtube"},
-        {"text": "Part C", "start_seconds": 70.0, "source_id": "yt", "source_type": "youtube"},
+        {"text": "Part A", "start_seconds": 0.0, "source_id": "yt", "source_type": "youtube", "segment_id": "seg_0"},
+        {"text": "Part B", "start_seconds": 30.0, "source_id": "yt", "source_type": "youtube", "segment_id": "seg_1"},
+        {"text": "Part C", "start_seconds": 70.0, "source_id": "yt", "source_type": "youtube", "segment_id": "seg_2"},
     ]
     chunks = chunk_by_timestamp(segments, window_seconds=60)
     assert len(chunks) == 2
     assert "Part A" in chunks[0]["text"]
     assert "Part B" in chunks[0]["text"]
     assert "Part C" in chunks[1]["text"]
+    assert chunks[0]["start_seconds"] == 0.0
+    assert chunks[0]["segment_id"] == "seg_0"
+    assert chunks[1]["start_seconds"] == 70.0
+    assert chunks[1]["segment_id"] == "seg_2"

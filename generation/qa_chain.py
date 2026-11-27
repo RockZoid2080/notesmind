@@ -9,6 +9,9 @@ import re
 from typing import Any, Dict, List, Optional
 from dotenv import load_dotenv
 from openai import OpenAI
+from config.logging_config import get_logger
+
+logger = get_logger(__name__)
 
 # Load environment variables from .env
 load_dotenv()
@@ -27,14 +30,12 @@ def get_openai_client() -> OpenAI:
     if not api_key:
         raise ValueError("OPENAI_API_KEY is missing from environment. Please update your .env file.")
 
-    base_url = os.getenv("OPENAI_BASE_URL", "https://openrouter.ai/api/v1")
+    base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
     return OpenAI(
         api_key=api_key,
         base_url=base_url,
-        default_headers={
-            "HTTP-Referer": "https://notesmind.local",
-            "X-Title": "NotesMind"
-        }
+        timeout=30.0,
+        max_retries=2,
     )
 
 
@@ -116,7 +117,7 @@ def generate_answer(
         Dict[str, Any]: Dictionary containing 'answer', 'cited_chunks', and 'prompt'.
     """
     if not model:
-        model = os.getenv("LLM_MODEL", "inclusionai/ling-3.0-flash-fin:free")
+        model = os.getenv("LLM_MODEL", "gpt-4o-mini")
 
     if not context_chunks:
         return {

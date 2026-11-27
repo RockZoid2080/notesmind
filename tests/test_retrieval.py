@@ -29,3 +29,30 @@ def test_reciprocal_rank_fusion():
     # Chunk B appeared in both lists, so its RRF score should be highest
     assert fused[0]["text"] == "Chunk B"
     assert "rrf_score" in fused[0]
+
+
+def test_bm25_caching():
+    from retrieval.hybrid_search import clear_bm25_cache, _bm25_cache
+
+    clear_bm25_cache()
+    chunks = [{"text": "Hello world"}]
+    bm25_search(chunks, query="Hello")
+    first_index = _bm25_cache["index"]
+    assert first_index is not None
+
+    # Call again with same chunks — cache must be reused
+    bm25_search(chunks, query="World")
+    assert _bm25_cache["index"] is first_index
+
+    # Call with changed chunks — cache must be refreshed
+    new_chunks = [{"text": "Different content completely"}]
+    bm25_search(new_chunks, query="Different")
+    assert _bm25_cache["index"] is not first_index
+
+
+def test_bm25_empty_handling():
+    assert bm25_search([], query="test") == []
+    chunks = [{"text": "Sample text"}]
+    # Empty query should return chunks up to top_k without error
+    results = bm25_search(chunks, query="")
+    assert len(results) == 1

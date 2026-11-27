@@ -24,6 +24,24 @@ services:
       - downloads_data:/app/downloads
 
     restart: unless-stopped
+    stop_grace_period: 30s
+
+    # Structured logging with rotation to prevent unbounded disk growth
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+    # Resource constraints to prevent container spikes from starving host
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+        reservations:
+          cpus: "0.5"
+          memory: 2G
 
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
